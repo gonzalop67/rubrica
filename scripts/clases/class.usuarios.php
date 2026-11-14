@@ -39,7 +39,7 @@ class usuarios extends MySQL
 		return $cadena;
 	}
 
-	function existeUsuario($login, $clave, $id_perfil)
+	function existeUsuario($login, $clave)
 	{
 		$clave = encrypter::encrypt($clave);
 		$consulta = parent::consulta("SELECT u.id_usuario "
@@ -50,13 +50,12 @@ class usuarios extends MySQL
 			. "  AND p.id_perfil = up.id_perfil "
 			. "  AND us_login = '$login' "
 			. "  AND us_password = '$clave' "
-			. "  AND p.id_perfil = $id_perfil"
 			. "  AND us_activo = 1");
 		$num_total_registros = parent::num_rows($consulta);
 		return $num_total_registros > 0;
 	}
 
-	function obtenerIdUsuario($login, $clave, $id_perfil)
+	function obtenerIdUsuario($login, $clave)
 	{
 		$clave = encrypter::encrypt($clave);
 		$consulta = parent::consulta("SELECT u.id_usuario "
@@ -66,8 +65,7 @@ class usuarios extends MySQL
 			. "WHERE u.id_usuario = up.id_usuario "
 			. "  AND p.id_perfil = up.id_perfil "
 			. "  AND us_login = '$login' "
-			. "  AND us_password = '$clave' "
-			. "  AND p.id_perfil = $id_perfil");
+			. "  AND us_password = '$clave' ");
 		$usuario = parent::fetch_object($consulta);
 		return $usuario->id_usuario;
 	}
@@ -92,7 +90,8 @@ class usuarios extends MySQL
 		$consulta = parent::consulta("SELECT up.id_perfil, p.pe_nombre 
 			FROM sw_usuario_perfil up
 			INNER JOIN sw_perfil p ON up.id_perfil = p.id_perfil
-			WHERE up.id_usuario = $id_usuario
+			WHERE up.id_usuario = $id_usuario 
+			ORDER BY p.pe_nombre 
 		");
 
 		$perfiles = array();

@@ -17,15 +17,14 @@ if ($id_lectivo <= 0) {
     exit;
 }
 
-// 4. Consulta SQL optimizada
-// Enlaza con 'sw_tipo_periodo' para el nombre y calcula las fechas con un sub-query de sus aportes
+// 4. Consulta SQL directa usando pe_fecha_inicio y pe_fecha_fin
 $sql = "SELECT 
             p.id_periodo_evaluacion AS id, 
             p.pe_nombre AS nombre, 
             t.tp_descripcion AS tipo, 
             p.pe_orden AS orden,
-            COALESCE((SELECT MIN(ap_fecha_apertura) FROM sw_aporte_evaluacion WHERE id_periodo_evaluacion = p.id_periodo_evaluacion), 'S/F') AS fecha_inicio,
-            COALESCE((SELECT MAX(ap_fecha_cierre) FROM sw_aporte_evaluacion WHERE id_periodo_evaluacion = p.id_periodo_evaluacion), 'S/F') AS fecha_fin
+            COALESCE(p.pe_fecha_inicio, 'S/F') AS fecha_inicio,
+            COALESCE(p.pe_fecha_fin, 'S/F') AS fecha_fin
         FROM sw_periodo_evaluacion p
         INNER JOIN sw_tipo_periodo t ON p.id_tipo_periodo = t.id_tipo_periodo
         WHERE p.id_periodo_lectivo = $id_lectivo 

@@ -30,7 +30,9 @@
             <!-- Default box -->
             <div class="box-header with-border">
                 <a id="new_user" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#nuevoUsuarioModal"><i class="fa fa-plus-circle"></i> Nuevo Usuario</a>
-                <a href="admin.php?id_usuario=<?php echo encrypter::encrypt($id_usuario) ?>&id_perfil=<?php echo $id_perfil ?>&enlace=usuarios/view_usuarios_eliminados.php&nivel=0" id="trashed_users" class="btn btn-danger btn-sm" data-toggle="modal" data-targer="#trashedUsersModal"><i class="fa fa-fw fa-trash"></i> Usuarios (Papelera)</a>
+                <a href="admin.php?id_usuario=<?php echo encrypter::encrypt($id_usuario) ?>&id_perfil=<?php echo $id_perfil ?>&enlace=usuarios/view_usuarios_eliminados.php&nivel=0" id="trashed_users" class="btn btn-danger btn-sm">
+                    <i class="fa fa-fw fa-trash"></i> Usuarios (Papelera)
+                </a>
             </div>
             <div class="box-body">
                 <div class="row">
@@ -93,12 +95,12 @@
 
         $("#new_us_foto").change(function() {
             $("#new_img_div").removeClass("hide");
-            filePreview(this);
+            filePreview(this, "#new_us_avatar");
         });
 
         $("#edit_us_foto").change(function() {
-            $("#new_img_div").removeClass("hide");
-            filePreview(this);
+            $("#edit_img_div").removeClass("hide"); // Verifica si tu div en editar se llama edit_img_div
+            filePreview(this, "#edit_us_avatar");
         });
 
         $("#new_us_titulo").blur(function() {
@@ -219,13 +221,12 @@
         });
     }
 
-    function filePreview(input) {
+    function filePreview(input, targetSelector) {
         if (input.files && input.files[0]) {
             var reader = new FileReader();
             reader.readAsDataURL(input.files[0]);
             reader.onload = function(e) {
-                $("#new_us_avatar").attr("src", e.target.result);
-                $("#edit_us_avatar").attr("src", e.target.result);
+                $(targetSelector).attr("src", e.target.result);
             }
         }
     }
@@ -377,8 +378,7 @@
                 processData: false,
                 dataType: "json",
                 success: function(response) {
-                    table.destroy();
-                    listarUsuarios();
+                    table.ajax.reload(null, false);
                     Swal.fire({
                         title: response.titulo,
                         text: response.mensaje,
@@ -466,6 +466,14 @@
             $("#error-edit_us_email").fadeOut();
         }
 
+        if (us_login === '') {
+            $("#error-edit_us_login").html("Debe ingresar el nombre de usuario.");
+            $("#error-edit_us_login").fadeIn();
+            cont_errores++;
+        } else {
+            $("#error-edit_us_login").fadeOut();
+        }
+
         if (us_password === '') {
             $("#error-edit_us_password").html("Debe ingresar el password del usuario.");
             $("#error-edit_us_password").fadeIn();
@@ -490,7 +498,7 @@
             $("#error-edit_us_activo").fadeOut();
         }
 
-        var img = document.forms['form_insert']['new_us_foto'];
+        var img = document.forms['form_update']['edit_us_foto'];
         var validExt = ["jpeg", "png", "jpg", "JPEG", "JPG", "PNG"];
 
         if (img.value != '') {
@@ -528,8 +536,7 @@
                 processData: false,
                 dataType: "json",
                 success: function(response) {
-                    table.destroy();
-                    listarUsuarios();
+                    table.ajax.reload(null, false);
                     Swal.fire({
                         title: response.titulo,
                         text: response.mensaje,

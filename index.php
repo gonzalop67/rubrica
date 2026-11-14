@@ -60,12 +60,12 @@ session_destroy(); // Destruye la sesión en el servidor
                 <span class="help-desk error" id="error-cboPeriodo">Debe seleccionar el periodo lectivo</span> 
             </div> 
             
-            <div class="form-group has-feedback"> 
+            <!-- <div class="form-group has-feedback"> 
                 <select class="form-control" id="cboPerfil" name="cboPerfil"> 
                     <option value="">Seleccione su perfil...</option> 
                 </select> 
                 <span class="help-desk error" id="error-cboPerfil">Debe seleccionar su perfil</span> 
-            </div> 
+            </div>  -->
             
             <div class="row"> 
                 <div class="col-xs-12"> 
@@ -105,7 +105,7 @@ $(document).ready(function(){
         var nombre = $("#uname").val().trim(); 
         var password = $("#passwd").val().trim(); 
         var periodo = $("#cboPeriodo").val(); 
-        var perfil = $("#cboPerfil").val(); 
+        //var perfil = $("#cboPerfil").val(); 
         var valido = true;
 
         // Validación de campos con toggle visual limpio
@@ -130,12 +130,12 @@ $(document).ready(function(){
             $("#error-cboPeriodo").fadeOut(); 
         } 
 
-        if (perfil === "") { 
+        /*if (perfil === "") { 
             $("#error-cboPerfil").fadeIn("slow"); 
             valido = false;
         } else { 
             $("#error-cboPerfil").fadeOut(); 
-        } 
+        } */
 
         // Cancelar el envío si falta algún dato obligatorio
         if (!valido) {
@@ -154,7 +154,7 @@ $(document).ready(function(){
             success: function(resp) { 
                 if (!resp.error) { 
                     // Redirección directa enviando el id_perfil seleccionado
-                    location.href = "admin.php?id_usuario=" + resp.id_usuario + "&id_perfil=" + perfil; 
+                    location.href = "admin.php?id_usuario=" + resp.id_usuario + "&id_perfil=" + resp.id_perfil; 
                 } else { 
                     $("#img_loader").css("display","none"); 
                     $("#btnEnviar").attr("disabled", false);

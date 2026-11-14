@@ -33,6 +33,8 @@ else {
   $id_usuario = encrypter::decrypt($_GET['id_usuario']);
   $id_perfil = $_GET["id_perfil"];
 
+  // echo $id_usuario;
+
   $db = new MySQL();
 
   //Obtengo el perfil del usuario logueado
@@ -57,7 +59,8 @@ else {
                    WHERE p.id_paralelo = pt.id_paralelo 
                      AND c.id_curso = p.id_curso
                      AND id_usuario = $id_usuario 
-                     AND pt.id_periodo_lectivo = $id_periodo_lectivo";
+                     AND pt.id_periodo_lectivo = $id_periodo_lectivo 
+                   ORDER BY pa_orden";
 
     $consulta_paralelos = $db->consulta($qryString);
     $total_paralelos_tutor = $db->num_rows($consulta_paralelos);

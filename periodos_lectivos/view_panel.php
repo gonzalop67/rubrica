@@ -166,6 +166,8 @@
     </section>
 </div>
 <?php include_once "modalInsert.php" ?>
+<?php include_once "modalPeriodo.php" ?>
+<?php include_once "modalParciales.php" ?>
 <!-- End Content Wrapper -->
 
 <script>
@@ -175,6 +177,8 @@
 
         // CORREGIDO: Se envía vacío explícito para activar la limpieza inicial en cascada
         cargarAñosLectivosPrincipal('');
+
+        cargarTiposPeriodo(); // <-- Verifica que esta línea esté presente
 
         // Evento para recargar la tabla de años lectivos al cambiar el filtro de Oferta Educativa 
         $("#id_oferta_educativa").change(function() {
@@ -250,6 +254,20 @@
                 }
             });
         });
+
+        function cargarTiposPeriodo() {
+            $.ajax({
+                url: "periodos_lectivos/cargar_tipos_periodo.php",
+                type: "GET",
+                dataType: "html",
+                success: function(data) {
+                    $("#id_tipo_periodo").html('<option value="">-- Seleccione --</option>' + data);
+                },
+                error: function(jqXHR) {
+                    console.error("Error al cargar tipos de periodo:", jqXHR.responseText);
+                }
+            });
+        }
     });
 
     // Carga las ofertas en el select del filtro
@@ -468,8 +486,62 @@
         });
     }
 
-    // Funciones de apoyo para acciones (STUBS)
+    // Guardar o actualizar Periodo Académico
+    function guardarAcademico(event) {
+        event.preventDefault();
 
+        // 1. Capturar el año lectivo seleccionado en el filtro de la Pestaña 2
+        const lectivoId = $("#select-lectivos-filtro").val();
+        if (!lectivoId) {
+            Swal.fire("Atención", "Debe seleccionar un Año Lectivo primero.", "warning");
+            return;
+        }
+        $("#hidden-lectivo-id").val(lectivoId);
+
+        // 2. Validar fechas
+        const fechaInicio = $("#pe_fecha_inicio").val();
+        const fechaFin = $("#pe_fecha_fin").val();
+
+        if (fechaFin <= fechaInicio) {
+            Swal.fire("Fechas inválidas", "La fecha de fin debe ser posterior a la fecha de inicio.", "warning");
+            return;
+        }
+
+        // 3. CORREGIDO: FormData con 'F' mayúscula
+        const form = document.getElementById("form-academico");
+        const formData = new FormData(form);
+
+        // Verifica que la carpeta sea 'periodos_lectivos/' o 'periodos/' según tu proyecto
+        const url = $("#edit-academico-id").val() ?
+            "periodos_lectivos/actualizar_academico.php" :
+            "periodos_lectivos/insertar_academico.php";
+
+        fetch(url, {
+                method: "POST",
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    $("#modalAcademico").modal("hide");
+                    form.reset();
+                    $("#edit-academico-id").val("");
+
+                    Swal.fire("¡Éxito!", data.message, "success");
+
+                    // 4. Recargar la tabla de bloques de la Pestaña 2 automáticamente
+                    alCambiarLectivo(lectivoId);
+                } else {
+                    Swal.fire("Error", data.message, "error");
+                }
+            })
+            .catch(err => {
+                console.error("Error en la petición:", err);
+                Swal.fire("Error", "No se pudo procesar la solicitud en el servidor.", "error");
+            });
+    }
+
+    // Funciones de apoyo para acciones (STUBS)
     function editarLectivo(id) {
         console.log("Editar Lectivo ID:", id);
     }
