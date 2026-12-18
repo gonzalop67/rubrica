@@ -1,53 +1,32 @@
 DELIMITER $$
+
+DROP FUNCTION IF EXISTS `calcular_promedio_aporte`$$
+
 CREATE FUNCTION `calcular_promedio_aporte`(
     `IdAporteEvaluacion` INT, 
     `IdEstudiante` INT, 
     `IdParalelo` INT, 
-    `IdAsignatura` INT) RETURNS float
-    NO SQL
+    `IdAsignatura` INT
+) RETURNS DECIMAL(10, 4)
+    READS SQL DATA
+    NOT DETERMINISTIC
 BEGIN
-	DECLARE done INT DEFAULT 0;
-	DECLARE promedio_aporte FLOAT; 	
-    DECLARE IdRubricaEvaluacion INT;
-	DECLARE ReCalificacion FLOAT;
-	DECLARE Suma FLOAT DEFAULT 0;
-	DECLARE Contador INT DEFAULT 0;
+    DECLARE promedio_aporte DECIMAL(10, 4) DEFAULT 0;
 
-	DECLARE cRubricasEvaluacion CURSOR FOR
-	SELECT id_rubrica_evaluacion
-	  FROM sw_rubrica_evaluacion r,
-           sw_asignatura a
-	 WHERE r.id_tipo_asignatura = a.id_tipo_asignatura
-       AND a.id_asignatura = IdAsignatura
-       AND id_aporte_evaluacion = IdAporteEvaluacion;
+    SELECT IFNULL(AVG(IFNULL(re.re_calificacion, 0)), 0)
+      INTO promedio_aporte
+      FROM sw_rubrica_evaluacion r
+      JOIN sw_asignatura a 
+        ON r.id_tipo_asignatura = a.id_tipo_asignatura
+      LEFT JOIN sw_rubrica_estudiante re 
+        ON re.id_rubrica_personalizada = r.id_rubrica_evaluacion
+       AND re.id_estudiante = IdEstudiante
+       AND re.id_paralelo = IdParalelo
+       AND re.id_asignatura = IdAsignatura
+     WHERE a.id_asignatura = IdAsignatura
+       AND r.id_aporte_evaluacion = IdAporteEvaluacion;
 
-	DECLARE CONTINUE HANDLER FOR SQLSTATE '02000' SET done = 1;
-
-	OPEN cRubricasEvaluacion;
-
-	Lazo1: LOOP
-		FETCH cRubricasEvaluacion INTO IdRubricaEvaluacion;
-		IF done THEN
-			CLOSE cRubricasEvaluacion;
-			LEAVE Lazo1;
-		END IF;
-
-		SET ReCalificacion = (
-		SELECT re_calificacion
-		  FROM sw_rubrica_estudiante
-		 WHERE id_estudiante = IdEstudiante
-		   AND id_paralelo = IdParalelo
-		   AND id_asignatura = IdAsignatura
-		   AND id_rubrica_personalizada = IdRubricaEvaluacion);
-           
-        SET ReCalificacion = IFNULL(ReCalificacion, 0);
-
-		SET Suma = Suma + ReCalificacion;
-		SET Contador = Contador + 1;
-	END LOOP Lazo1;
-
-	SELECT Suma / Contador INTO promedio_aporte;
-	
-	RETURN promedio_aporte;
+    RETURN promedio_aporte;
 END$$
+
 DELIMITER ;

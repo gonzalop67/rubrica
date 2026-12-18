@@ -8,15 +8,25 @@ date_default_timezone_set('America/Guayaquil');
 
 $meses = array(0, "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre");
 $meses_abrev = array(0, "Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic");
-$dias = array("domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado");
-$mes = $meses[date("n")];
-$dia = $dias[date("w")];
+// $dias = array("domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado");
+// $mes = $meses[date("n")];
+// $dia = $dias[date("w")];
 
-function fecha_actual()
+function fecha_actual(bool $incluir_dia = false): string
 {
-     global $mes;
-     $fecha_string = date("j") . " de $mes de " . date("Y");
-     return $fecha_string;
+    $meses = [1 => "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    $dias = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+
+    $dia_semana = $dias[date("w")];
+    $dia_mes = date("j");
+    $mes = $meses[date("n")];
+    $anio = date("Y");
+
+    if ($incluir_dia) {
+        return "$dia_semana, $dia_mes de $mes de $anio";
+    }
+
+    return "$dia_mes de $mes de $anio";
 }
 
 function truncateFloat($number, $digitos)
